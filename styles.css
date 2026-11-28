@@ -25,7 +25,8 @@ body::before {
   background: radial-gradient(ellipse at 50% 0, #322140 0%, transparent 64%);
 }
 .machine { width: min(100%, 680px); margin: 0 auto; }
-.masthead { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0 15px; }
+.masthead { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 7px 10px; padding: 5px 0 15px; }
+.subtitle { grid-column: 1 / -1; color: var(--soft); font-size: .875rem; font-weight: 650; }
 .wordmark {
   color: var(--lime);
   font: 1000 clamp(2rem, 7vw, 3.55rem)/.88 var(--display);
