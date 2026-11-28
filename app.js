@@ -1,4 +1,4 @@
-import { caseLength, caseScored, grades, makeCase, passages, practice } from "./content.js?v=all-vocab";
+import { caseLength, caseScored, grades, makeCase, passages, practice } from "./content.js?v=witness-2";
 
 const screen = document.querySelector("#screen");
 const track = document.querySelector("#track");
@@ -151,7 +151,7 @@ function startRound(deck, mode, name, skill) {
 function showPrompt() {
   const prompt = round.deck[round.index];
   const passage = passages[prompt.passage];
-  const image = prompt.image ? `<figure class="${prompt.type === "writing" ? "" : "item"}">
+  const image = prompt.image ? `<figure class="${prompt.type === "writing" ? "scene" : "item"}">
     <img src="${escape(prompt.image)}" alt="${escape(prompt.alt)}">
   </figure>` : "";
   const clue = !passage ? "" : passage.audio ? `<div class="clue">

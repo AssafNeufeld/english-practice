@@ -122,7 +122,7 @@ const market = [
 const report = {
   skill: "writing",
   type: "writing",
-  image: "./assets/witness.png",
+  image: "./assets/witness-clear.webp",
   alt: "A smiling girl holds a card. Two boys in party hats stand near a sofa, with a small dog beside it.",
 };
 const affirmative = {
