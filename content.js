@@ -146,11 +146,8 @@ const writing = [
   negative,
 ];
 
-const vocabularySets = Array.from({ length: Math.ceil(vocabulary.length / 8) }, (_, index) =>
-  vocabulary.slice(index * 8, (index + 1) * 8)
-);
 export const practice = {
-  vocabulary: vocabularySets,
+  vocabulary: [vocabulary],
   questions: [questions],
   listening: [[...school, ...party]],
   reading: [[...market, ...gift]],

@@ -1,4 +1,4 @@
-import { caseLength, caseScored, grades, makeCase, passages, practice } from "./content.js";
+import { caseLength, caseScored, grades, makeCase, passages, practice } from "./content.js?v=all-vocab";
 
 const screen = document.querySelector("#screen");
 const track = document.querySelector("#track");
@@ -8,8 +8,8 @@ const score = document.querySelector("#score");
 const trackName = document.querySelector("#track-name");
 const announcement = document.querySelector("#announcement");
 const sound = document.querySelector("#sound");
-const progressKey = "gift-run-vocabulary-v1";
 const caseKey = "gift-run-case-v1";
+const vocabLabel = "Practice All Vocab Words";
 let round;
 let audio;
 let soundContext;
@@ -20,17 +20,6 @@ const escape = (text) => String(text)
   .replaceAll(">", "&gt;")
   .replaceAll('"', "&quot;");
 
-function readProgress() {
-  try {
-    const stored = Number(localStorage.getItem(progressKey));
-    if (Number.isInteger(stored) && stored >= 0 && stored <= practice.vocabulary.length) return stored;
-  } catch {
-    // Practice remains available when storage is blocked.
-  }
-  return 0;
-}
-
-let vocabularySet = readProgress();
 const caseHistory = readCaseHistory();
 
 function readCaseHistory() {
@@ -53,15 +42,6 @@ function saveCaseHistory() {
     localStorage.setItem(caseKey, JSON.stringify(caseHistory));
   } catch {
     // Keep score history in memory for this visit.
-  }
-}
-
-function saveProgress(index) {
-  vocabularySet = index;
-  try {
-    localStorage.setItem(progressKey, String(index));
-  } catch {
-    // Keep progress in memory for this visit.
   }
 }
 
@@ -109,9 +89,10 @@ function updateTrack() {
   counter.textContent = round ? `${completed} / ${total}` : "";
   score.textContent = round?.scored ? `Score ${round.firstTry} / ${round.scored}` : "";
   track.setAttribute("aria-label", `Progress: ${completed} of ${total} completed`);
-  marks.replaceChildren(...Array.from({ length: total + 1 }, (_, index) => {
+  const segments = Math.min(total, caseLength);
+  marks.replaceChildren(...Array.from({ length: segments + 1 }, (_, index) => {
     const mark = document.createElement("span");
-    mark.classList.toggle("reached", index <= completed);
+    mark.classList.toggle("reached", index * total <= completed * segments);
     return mark;
   }));
 }
@@ -134,9 +115,10 @@ function home(focus = true) {
     <div class="home">
       <h1 tabindex="-1">The present is missing.</h1>
       <p class="help" lang="he" dir="rtl">פתרו רמזים באנגלית והובילו את הבלש אל המתנה.</p>
-      <div class="actions">
+      <div class="actions menu-actions">
         <button class="primary" data-action="case">Play Case</button>
-        <button data-action="practice">Practice All</button>
+        <button data-action="skill" data-skill="vocabulary">${vocabLabel}</button>
+        <button data-action="practice">Practice by Skill</button>
       </div>
       ${caseHistory.best === null ? "" : `<p class="help">Best case score ${caseHistory.best} / ${caseScored}</p>`}
     </div>`, focus);
@@ -144,20 +126,15 @@ function home(focus = true) {
 
 function practiceMenu() {
   round = undefined;
-  const vocabularyFinished = vocabularySet === practice.vocabulary.length;
-  const first = vocabularyFinished
-    ? "כל שמונת הסבבים הושלמו."
-    : `סבב ${vocabularySet + 1} מתוך ${practice.vocabulary.length}`;
   replaceScreen(`
-    <h1 tabindex="-1">Practice All</h1>
+    <h1 tabindex="-1">Practice by Skill</h1>
     <p class="help" dir="rtl" lang="he">בחרו מה לתרגל.</p>
     <div class="actions">
       ${Object.entries(grades).map(([skill, [label, hebrew]]) => `
         <button class="deck-button" data-action="skill" data-skill="${skill}">
-          <span>${skill === "vocabulary" && vocabularyFinished ? "Restart Vocabulary" : label}</span>
-          <span class="deck-hint" lang="he" dir="rtl">${skill === "vocabulary" ? first : hebrew}</span>
+          <span>${skill === "vocabulary" ? vocabLabel : label}</span>
+          <span class="deck-hint" lang="he" dir="rtl">${hebrew}</span>
         </button>`).join("")}
-      ${vocabularySet > 0 && !vocabularyFinished ? '<button data-action="restart-vocabulary">Start Vocabulary Over</button>' : ""}
       <button data-action="home">Back to Menu</button>
     </div>`);
 }
@@ -319,9 +296,6 @@ function nextPrompt() {
 }
 
 function results() {
-  if (round.mode === "practice" && round.skill === "vocabulary") {
-    saveProgress(Math.min(vocabularySet + 1, practice.vocabulary.length));
-  }
   const isCase = round.mode === "case";
   const previous = caseHistory.last;
   const personalBest = isCase && (caseHistory.best === null || round.firstTry > caseHistory.best);
@@ -333,7 +307,7 @@ function results() {
   let heading = "Practice Complete";
   if (isCase) heading = "CASE SOLVED";
   else if (round.mode === "retry") heading = "Retry Complete";
-  else if (round.skill === "vocabulary" && vocabularySet < practice.vocabulary.length) heading = "Vocabulary Set Complete";
+  else if (round.skill === "vocabulary") heading = "Vocabulary Complete";
   replaceScreen(`
     <div class="home">
       <h1 tabindex="-1">${heading}</h1>
@@ -345,11 +319,8 @@ function results() {
       <div class="actions">
         ${round.misses.length ? '<button class="primary" data-action="retry">Retry Missed</button>' : ""}
         ${isCase ? '<button data-action="case">Play Again</button>' : ""}
-        ${round.skill === "vocabulary" && vocabularySet < practice.vocabulary.length
-          ? '<button data-action="skill" data-skill="vocabulary">Next Vocabulary Set</button>' : ""}
-        ${round.skill === "vocabulary" && vocabularySet === practice.vocabulary.length
-          ? '<button data-action="restart-vocabulary">Start Vocabulary Over</button>' : ""}
-        ${round.mode !== "case" ? '<button data-action="practice">Practice All</button>' : ""}
+        ${round.skill === "vocabulary" ? '<button data-action="skill" data-skill="vocabulary">Practice Vocab Again</button>' : ""}
+        ${round.mode !== "case" ? '<button data-action="practice">Practice by Skill</button>' : ""}
         <button data-action="home">Back to Menu</button>
       </div>
     </div>`);
@@ -378,18 +349,10 @@ screen.addEventListener("click", (event) => {
       break;
     case "skill": {
       const skill = button.dataset.skill;
-      const index = skill === "vocabulary" ? vocabularySet : 0;
-      if (practice[skill][index]) startRound(practice[skill][index], "practice", grades[skill][0], skill);
-      else {
-        saveProgress(0);
-        startRound(practice.vocabulary[0], "practice", grades.vocabulary[0], "vocabulary");
-      }
+      const name = skill === "vocabulary" ? "All Vocabulary" : grades[skill][0];
+      startRound(practice[skill][0], "practice", name, skill);
       break;
     }
-    case "restart-vocabulary":
-      saveProgress(0);
-      startRound(practice.vocabulary[0], "practice", grades.vocabulary[0], "vocabulary");
-      break;
     case "answer":
       answer(button);
       break;
