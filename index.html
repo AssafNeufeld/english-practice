@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#120f22">
+  <meta name="description" content="An arcade mystery for fifth-grade English practice.">
+  <title>Gift Run</title>
+  <link rel="icon" href="./assets/gift.png" type="image/png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main class="machine">
+    <header class="masthead">
+      <div class="wordmark" aria-label="Gift Run">GIFT<span>RUN</span></div>
+      <button id="sound" class="aux" type="button" aria-pressed="false">Arcade sound</button>
+    </header>
+    <section id="track" class="track" aria-label="Case progress">
+      <div class="track-header">
+        <span id="track-name">The Missing Birthday Present</span>
+        <span class="track-totals"><span id="counter"></span><span id="score"></span></span>
+      </div>
+      <div class="field" aria-hidden="true">
+        <div class="stars"></div>
+        <div id="marks" class="marks"></div>
+        <img class="detective" src="./assets/detective.png" alt="">
+        <div class="prize"><img src="./assets/gift.png" alt=""></div>
+      </div>
+    </section>
+    <section id="screen" class="screen" aria-label="Game"></section>
+    <div id="announcement" class="sr-only" role="status"></div>
+    <noscript>Enable JavaScript to play Gift Run.</noscript>
+  </main>
+</body>
+</html>
